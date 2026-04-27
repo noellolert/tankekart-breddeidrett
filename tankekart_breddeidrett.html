@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tankekart — Fagsamtale Breddeidrett 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-grad-1: #0f172a;
+    --bg-grad-2: #1e293b;
+    --bg-grad-3: #0c1322;
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hover: rgba(255, 255, 255, 0.08);
+    --surface-strong: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+
+    --c1: #60a5fa;
+    --c1-bg: rgba(96, 165, 250, 0.1);
+    --c1-glow: rgba(96, 165, 250, 0.25);
+
+    --c2: #34d399;
+    --c2-bg: rgba(52, 211, 153, 0.1);
+    --c2-glow: rgba(52, 211, 153, 0.25);
+
+    --c3: #a78bfa;
+    --c3-bg: rgba(167, 139, 250, 0.1);
+    --c3-glow: rgba(167, 139, 250, 0.25);
+
+    --c4: #fb923c;
+    --c4-bg: rgba(251, 146, 60, 0.1);
+    --c4-glow: rgba(251, 146, 60, 0.25);
+
+    --c5: #fbbf24;
+    --c5-bg: rgba(251, 191, 36, 0.1);
+    --c5-glow: rgba(251, 191, 36, 0.25);
+  }
+
+  html, body {
+    background: radial-gradient(ellipse at top, var(--bg-grad-2) 0%, var(--bg-grad-1) 50%, var(--bg-grad-3) 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(96, 165, 250, 0.08), transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(167, 139, 250, 0.06), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.05), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem 5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Hjem */
+  .hero {
+    text-align: center;
+    margin-bottom: 4rem;
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 580px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .stations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    animation: fadeInUp 0.9s ease-out;
+  }
+
+  .station-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem 1.75rem;
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    text-align: left;
+  }
+
+  .station-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.6;
+    transition: opacity 0.3s, height 0.3s;
+  }
+
+  .station-card::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+
+  .station-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .station-card:hover::before { opacity: 1; height: 4px; }
+  .station-card:hover::after { opacity: 0.4; }
+
+  .station-card[data-color="1"] { --accent: var(--c1); --accent-bg: var(--c1-bg); --accent-glow: var(--c1-glow); }
+  .station-card[data-color="2"] { --accent: var(--c2); --accent-bg: var(--c2-bg); --accent-glow: var(--c2-glow); }
+  .station-card[data-color="3"] { --accent: var(--c3); --accent-bg: var(--c3-bg); --accent-glow: var(--c3-glow); }
+  .station-card[data-color="4"] { --accent: var(--c4); --accent-bg: var(--c4-bg); --accent-glow: var(--c4-glow); }
+  .station-card[data-color="5"] { --accent: var(--c5); --accent-bg: var(--c5-bg); --accent-glow: var(--c5-glow); }
+
+  .station-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px; height: 40px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    position: relative;
+    z-index: 1;
+  }
+
+  .station-card h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+  }
+
+  .station-card p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    position: relative;
+    z-index: 1;
+  }
+
+  .station-arrow {
+    position: absolute;
+    top: 1.75rem;
+    right: 1.75rem;
+    width: 24px; height: 24px;
+    color: var(--text-dim);
+    transition: transform 0.3s, color 0.3s;
+  }
+
+  .station-card:hover .station-arrow {
+    transform: translate(2px, -2px);
+    color: var(--accent);
+  }
+
+  /* Stasjon-visning */
+  .station-view {
+    display: none;
+    animation: fadeInUp 0.5s ease-out;
+  }
+
+  .station-view.active { display: block; }
+  .home-view.hidden { display: none; }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 18px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 2.5rem;
+    transition: all 0.25s;
+  }
+
+  .back-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: var(--border-strong);
+    transform: translateX(-2px);
+  }
+
+  .station-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .station-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .station-eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--accent);
+  }
+
+  .station-header h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .station-header p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 700px;
+  }
+
+  /* Accordion */
+  .accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  details:hover { border-color: var(--border-strong); }
+
+  details[open] {
+    background: var(--surface-strong);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+
+  summary {
+    padding: 1.1rem 1.5rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: var(--text);
+    user-select: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  .summary-icon {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 300;
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  details[open] .summary-icon {
+    transform: rotate(45deg);
+    background: var(--accent);
+    color: var(--bg-grad-1);
+    border-color: var(--accent);
+  }
+
+  .details-body {
+    padding: 0 1.5rem 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.97rem;
+    line-height: 1.75;
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+    margin-top: 0;
+  }
+
+  .details-body p { margin-bottom: 0.85rem; color: var(--text); }
+  .details-body p:last-child { margin-bottom: 0; }
+
+  .details-body strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .details-body ul, .details-body ol {
+    margin: 0.5rem 0 1rem 0;
+    padding-left: 1.25rem;
+  }
+
+  .details-body li {
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .details-body li::marker { color: var(--accent); }
+
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    margin-right: 6px;
+  }
+
+  .tip {
+    background: var(--accent-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin: 1rem 0 0.25rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .tip::before {
+    content: '✦';
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 500;
+  }
+
+  /* Per-stasjons farger */
+  .station-view[data-color="1"] { --accent: var(--c1); --accent-bg: var(--c1-bg); --accent-glow: var(--c1-glow); }
+  .station-view[data-color="2"] { --accent: var(--c2); --accent-bg: var(--c2-bg); --accent-glow: var(--c2-glow); }
+  .station-view[data-color="3"] { --accent: var(--c3); --accent-bg: var(--c3-bg); --accent-glow: var(--c3-glow); }
+  .station-view[data-color="4"] { --accent: var(--c4); --accent-bg: var(--c4-bg); --accent-glow: var(--c4-glow); }
+  .station-view[data-color="5"] { --accent: var(--c5); --accent-bg: var(--c5-bg); --accent-glow: var(--c5-glow); }
+
+  .footer {
+    margin-top: 4rem;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 2rem 1rem 3rem; }
+    .stations-grid { grid-template-columns: 1fr; }
+    summary { padding: 1rem 1.25rem; font-size: 0.97rem; }
+    .details-body { padding: 1rem 1.25rem 1.25rem; }
+  }
+
+  ::selection { background: var(--c1); color: var(--bg-grad-1); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- HJEM -->
+<div class="home-view" id="home">
+  <div class="hero">
+    <span class="hero-tag">Tankekart</span>
+    <h1>Fagsamtale<br>Breddeidrett 1</h1>
+    <p class="hero-sub">Fem stasjoner med alle fagbegrepene du må kunne. Klikk på en stasjon for å åpne underpunktene.</p>
+  </div>
+
+  <div class="stations-grid">
+
+    <div class="station-card" data-color="1" onclick="visStasjon('s1')">
+      <svg class="station-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <span class="station-num">1</span>
+      <h2>Treningsplanlegging</h2>
+      <p>Treningsprinsipper, arbeidskravsanalyse, kapasitetsanalyse, plantyper og perspektiver på trening.</p>
+    </div>
+
+    <div class="station-card" data-color="2" onclick="visStasjon('s2')">
+      <svg class="station-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <span class="station-num">2</span>
+      <h2>Livsstil og helse</h2>
+      <p>Helsemodellen, livsstilsvalg, restitusjon, spiseforstyrrelser, doping og fair play.</p>
+    </div>
+
+    <div class="station-card" data-color="3" onclick="visStasjon('s3')">
+      <svg class="station-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <span class="station-num">3</span>
+      <h2>Bevegelighet</h2>
+      <p>Aktiv vs passiv, tre treningsmetoder, retningslinjer og forskjellen tøying / bevegelighetstrening.</p>
+    </div>
+
+    <div class="station-card" data-color="4" onclick="visStasjon('s4')">
+      <svg class="station-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <span class="station-num">4</span>
+      <h2>Skadeforebygging</h2>
+      <p>Belastningsskader, akutte skader, PRICE-behandling, oppvarming og styrketrening med utstyr.</p>
+    </div>
+
+    <div class="station-card" data-color="5" onclick="visStasjon('s5')">
+      <svg class="station-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <span class="station-num">5</span>
+      <h2>Kosthold</h2>
+      <p>Energi, makro- og mikronæringsstoffer, væske, blodsukker og kosthold rundt trening.</p>
+    </div>
+
+  </div>
+
+  <div class="footer">Trykk på en stasjon for å starte</div>
+</div>
+
+<!-- STASJON 1: TRENINGSPLANLEGGING -->
+<div class="station-view" id="s1" data-color="1">
+  <button class="back-btn" onclick="visHjem()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Tilbake til oversikten
+  </button>
+  <div class="station-header">
+    <div class="station-eyebrow">Stasjon 1</div>
+    <h1>Treningsplanlegging</h1>
+    <p>Hvordan planlegge, gjennomføre og kontrollere trening — i et helse- og prestasjonsperspektiv.</p>
+  </div>
+
+  <div class="accordion">
+
+    <details>
+      <summary>Treningsprinsippene (de fem) <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><span class="pill">Belastning og tilpasning</span> Kroppen tilpasser seg den belastningen den får. Justeres gjennom varighet, intensitet, repetisjoner, sett og treningsmetode. Må alltid tilpasses restitusjon, alder og treningsbakgrunn.</p>
+        <p><span class="pill">Variasjon</span> Veksle mellom treningsmetoder og treningsformer. Forebygger belastningsskader, holder motivasjonen oppe og gir bedre fremgang.</p>
+        <p><span class="pill">Progresjon</span> Belastningen må gradvis øke. Ha basisstyrke i bunnen først. Rekkefølge: først flere øvelser, så flere økter, til slutt mer ytre belastning.</p>
+        <p><span class="pill">Spesifisitet</span> Tren mot det du skal bli god i. En sprinter må trene hurtighet, en fotballspiller må trene fotballspesifikke ferdigheter.</p>
+        <p><span class="pill">Styring og kontroll</span> Tester, treningsdagbok, pulsmåler, logg, eller å trene sammen med andre. Slik vet du om du har fremgang.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Planleggingsprosessen — fra analyse til mål <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Arbeidskravsanalyse:</strong> kartlegger hvilke krav idretten eller aktiviteten stiller. Det kan være fysiske egenskaper (utholdenhet, styrke, spenst, hurtighet, bevegelighet), koordinasjon og teknikk, psykiske egenskaper, taktikk og samspill, og sosiale egenskaper. Resultatet kalles en arbeidskravsprofil.</p>
+        <p><strong>Kapasitetsanalyse:</strong> kartlegger dine egne forutsetninger. Hva er du god til, og hvor har du svake sider? Resultatet kalles en kapasitetsprofil. Sammenligner du arbeidskravene med din egen kapasitet, ser du hva du må prioritere i treningen.</p>
+        <p><strong>Mål for treningen:</strong> målene må være konkrete og oppnåelige, men høye nok til at du må strekke deg. Tre typer mål:</p>
+        <ul>
+          <li><strong>Ferdighetsmål</strong> — for eksempel klare 20 push-ups eller løpe 2600 m på Cooper-testen.</li>
+          <li><strong>Kunnskapsmål</strong> — for eksempel lære reglene i basketball.</li>
+          <li><strong>Mål for innsats og samarbeid</strong> — gjennomføre planlagt trening, bidra på laget.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Plantyper — fra grov til detaljert <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Årsplan / flerårsplan:</strong> grov oversikt over hele sesongen eller flere år. Deler året inn i perioder (oppkjøring, konkurranse, overgang).</p>
+        <p><strong>Periodeplan:</strong> dekker flere uker. Skal inneholde mål, hvilke egenskaper som trenes, treningsmetoder, hvor mye og hvor hardt du skal trene, og tester. Mindre detaljert enn øktplanen.</p>
+        <p><strong>Ukeplan:</strong> fordeler økter og hviledager gjennom uken. Sikrer balanse mellom belastning og restitusjon.</p>
+        <p><strong>Øktplan:</strong> mest detaljert. Bygges opp av oppvarming, hoveddel og avslutning. Bør ha små delmål for hver økt.</p>
+        <div class="tip">Tester (for eksempel Cooper-test, 1RM benkpress) gjennomføres i starten og slutten av perioden for å se om treningen virker.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Hvorfor planlegge? Fordelene <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Planlegging gir bedre utbytte av treningen, motivasjon gjennom konkrete mål, og oversikt over progresjon. Du unngår tilfeldig trening og får brukt tiden effektivt. Konkrete mål gir noe å strekke seg etter, og en plan gjør at du holder kursen selv på dager du ikke har lyst.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Helseperspektiv vs prestasjonsperspektiv <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Helseperspektiv:</strong> her er målet sunn livsstil, forebygging av sykdom og generelt velvære. Treningsprinsippene brukes mer mildt — variasjon for å holde motivasjonen, moderat progresjon, fokus på allsidighet. 60 minutter aktivitet daglig er hovedmålet.</p>
+        <p><strong>Prestasjonsperspektiv:</strong> her er målet å bli best mulig i en idrett. Spesifisitet blir veldig viktig (tren det du skal bli god i), progresjonen blir tøffere, og kontroll og testing er sentralt for å justere belastningen.</p>
+        <p>I fagsamtalen er det smart å vise at du forstår begge — for eksempel hvordan styrketrening kan gjøres både for helse og for å øke prestasjon i en konkret idrett.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Et godt treningsmiljø <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Et godt treningsmiljø:</p>
+        <ul>
+          <li>Skaper utøvere som har tro på seg selv</li>
+          <li>Gir følelse av tilhørighet</li>
+          <li>Gir rom for autonomi og medbestemmelse</li>
+          <li>Skaper positive følelser og indre motivasjon</li>
+          <li>Reduserer frafall og gir interesse inn i voksenalder</li>
+          <li>Stimulerer til allsidighet og bredt talentbegrep</li>
+          <li>Gir bedre prestasjoner for flere — på sikt</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Overføringsverdi til resten av livet <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Det å planlegge, sette mål, gjennomføre og evaluere er overførbart til skole, jobb og privatliv. Disiplinen du lærer gjennom treningen — å holde ut, prioritere, jobbe systematisk mot et mål — gir mestringsfølelse som styrker både psykisk og sosial helse. Her kan du knytte tilbake til helsemodellen: trening påvirker ikke bare kroppen, men hvordan du fungerer på alle livsområder.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<!-- STASJON 2: LIVSSTIL OG HELSE -->
+<div class="station-view" id="s2" data-color="2">
+  <button class="back-btn" onclick="visHjem()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Tilbake til oversikten
+  </button>
+  <div class="station-header">
+    <div class="station-eyebrow">Stasjon 2</div>
+    <h1>Livsstil og helse</h1>
+    <p>Hvordan livsstilen påvirker fysisk, psykisk og sosial helse — og temaer som doping, spiseforstyrrelser og fair play.</p>
+  </div>
+
+  <div class="accordion">
+
+    <details>
+      <summary>Helsemodellen — fysisk, psykisk og sosial helse <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Fysisk helse:</strong> kroppens funksjon. Påvirkes positivt av trening: bedre utholdenhet og styrke, sterkere skjelett, lavere risiko for hjerte- og karsykdom, bedre immunforsvar, bedre søvn, økt forbrenning.</p>
+        <p><strong>Psykisk helse:</strong> tanker, følelser og mestring. Trening frigjør endorfiner ("lykkehormoner"), gir mestringsfølelse, reduserer stress, gir bedre søvn, mindre angst og depresjon, bedre konsentrasjon og læring.</p>
+        <p><strong>Sosial helse:</strong> relasjoner og fellesskap. Idrettsmiljø, lagspill og treningsgrupper gir tilhørighet og dekker sosiale behov. Å trene sammen med andre gir også høyere gjennomføringsgrad.</p>
+        <div class="tip">Det fysiske og psykiske er ikke adskilt — de henger sammen. Dette er et godt poeng å trekke fram i samtalen.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>God helse og sunn livsstil <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>God helse handler ikke bare om fravær av sykdom, men om å fungere bra fysisk, psykisk og sosialt. Helsedirektoratet anbefaler 60 minutter fysisk aktivitet hver dag (420 min i uken).</p>
+        <p>Kontrollspørsmål for å vurdere egen livsstil:</p>
+        <ul>
+          <li>Våkner jeg uthvilt og opplagt?</li>
+          <li>Har jeg energi og konsentrasjon på skolen?</li>
+          <li>Har jeg det hyggelig med familie og venner?</li>
+          <li>Er jeg fysisk aktiv hver dag?</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Helsegevinster av trening <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Etter første økt:</strong> økt forbrenning, lavere blodtrykk i noen timer, bedre selvbilde.</p>
+        <p><strong>Ved regelmessig trening:</strong></p>
+        <ul>
+          <li>Bedre utholdenhet og muskelstyrke</li>
+          <li>Sterkere skjelett, mindre risiko for beinskjørhet</li>
+          <li>Redusert risiko for hjerte- og karsykdommer</li>
+          <li>Bedre mage- og tarmfunksjon</li>
+          <li>Bedre søvn og immunforsvar</li>
+          <li>Bedre selvbilde og nye vaner</li>
+          <li>Mer energi til arbeid og fritid</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Rusmidler og tobakk <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Rusmidler og tobakk gir mange negative helseeffekter: tobakk reduserer lungekapasitet og gir hjerte- og karsykdom; alkohol påvirker restitusjon, søvn og koordinasjon, og store mengder skader leveren og hjernen. For idrettsutøvere svekker det både prestasjon og helse på sikt.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Stress <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Litt stress er nyttig — det gjør oss skjerpet. For mye stress over tid skader både fysisk og psykisk helse: dårlig søvn, hodepine, magesmerter, angst, depresjon. Trening er en av de beste måtene å redusere stress på, fordi stresshormonene som bygges opp gjennom dagen "brukes opp" i aktiviteten i stedet for å holde deg våken om kvelden.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Restitusjon, hvile og overtrening <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Når du trener, brytes muskelceller ned. <strong>Restitusjon</strong> er hvilen mellom øktene som lar kroppen bygge seg opp igjen, sterkere enn før. Søvn og kosthold er de viktigste faktorene for god restitusjon.</p>
+        <p>For lite restitusjon kan gi <strong>overtrening</strong> — trøtthet, irritasjon, konsentrasjonsvansker og økt skaderisiko. Da må man ta 2–6 uker pause og bygge seg opp gradvis igjen.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Trening vs inaktivitet <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Kroppen er skapt for bevegelse. Inaktivitet over tid gir muskel- og skjelettplager, dårligere kondisjon, økt risiko for overvekt, hjerte- og karsykdom, type 2-diabetes og dårligere mental helse. Små grep i hverdagen — ta trappen, gå korte distanser, stå mer — bidrar mye.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Trening ved sykdom <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Hovedregelen: <strong>halsen og oppover</strong> (snue, lett forkjølelse uten feber) — du kan trene lett. <strong>Halsen og nedover</strong> (feber, halsbetennelse, vondt i kroppen, hoste fra brystet) — du må hvile. Å trene med feber kan gi alvorlige bivirkninger som hjertemuskelbetennelse.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Spiseforstyrrelser <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Spiseforstyrrelser er en unaturlig måte å tenke og oppføre seg på når det gjelder mat, vekt og egen kropp.</p>
+        <p><strong>Anoreksi:</strong> spiser svært lite, nekter å innse at de er blitt tynne, skjuler problemet.</p>
+        <p><strong>Bulimi:</strong> overspiser store mengder, og tvinger seg deretter til å kaste opp eller bruker avføringsmidler.</p>
+        <p>Konsekvenser kan være beinskjørhet, tap av menstruasjon, svekkede muskler (også hjertemuskelen), og psykiske problemer. Viktig å oppsøke hjelp tidlig — helsesykepleier eller en man stoler på.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Kroppspress og sosiale medier <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Sosiale medier viser ofte et urealistisk bilde av "den perfekte kroppen". I puberteten endrer kroppen seg naturlig, og det er svært uheldig å slanke seg da. Når matinntaket reduseres, går kroppen i <strong>sparemodus</strong> — forbrenningen reduseres, og når man begynner å spise normalt igjen, går vekten lett opp. Gjentatte slankekurer blir en stressfaktor som kan gi vektøkning på sikt.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Doping <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Doping er bruk av medikamenter eller metoder for å øke prestasjonsevnen unaturlig.</p>
+        <p><strong>Anabole steroider</strong> — kunstig versjon av testosteron, brukes for å bygge muskler. Bivirkninger: dypere stemme, hårvekst, brystvekst hos menn, klitorisvekst hos kvinner, høyt blodtrykk, psykiske endringer.</p>
+        <p><strong>Stimulerende midler (f.eks. amfetamin)</strong> — gjør oss mindre trøtte, men senker smertegrensen slik at vi ikke merker overbelastning. Kan gi skader og dødsfall.</p>
+        <p><strong>Bloddoping og EPO</strong> — øker antall røde blodceller og dermed oksygentransporten. Brukes i utholdenhetsidrett. Risiko: blodpropp, hjerteinfarkt, plutselig død.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Fair play <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Fair play handler om å spille rett og rettferdig: følge reglene, respektere motstandere, dommere og medspillere, og bidra til et godt miljø. Det er en grunnholdning som inkluderer å heie på lagkamerater, hjelpe andre, ikke jukse, og å oppføre seg ordentlig både i medgang og motgang. Fair play er like viktig på trening som i konkurranse.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<!-- STASJON 3: BEVEGELIGHET -->
+<div class="station-view" id="s3" data-color="3">
+  <button class="back-btn" onclick="visHjem()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Tilbake til oversikten
+  </button>
+  <div class="station-header">
+    <div class="station-eyebrow">Stasjon 3</div>
+    <h1>Bevegelighet</h1>
+    <p>Leddenes evne til bevegelsesutslag — hvordan trene den og hvordan tøye riktig.</p>
+  </div>
+
+  <div class="accordion">
+
+    <details>
+      <summary>Definisjon — hva er bevegelighet? <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Bevegelighet</strong> er leddets evne til bevegelsesutslag (også kalt leddutslag). Det største utslaget du klarer i et ledd, kalles <strong>ytterstilling</strong>.</p>
+        <p>God bevegelighet er viktig i ballett, turn, yoga, hekkeløp, spydkast og mange andre idretter. Også i hverdagen — å bøye seg, snu seg, strekke seg — krever leddutslag. God bevegelighet reduserer risiko for belastningsskader.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Aktiv vs passiv bevegelighet <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Aktiv bevegelighet:</strong> leddutslaget du klarer å oppnå ved å bruke egne muskler som trekker seg sammen. Eksempel: å løfte beinet rett opp foran deg ved hjelp av hofteleddsbøyerne.</p>
+        <p><strong>Passiv bevegelighet:</strong> leddutslaget du oppnår med ytre kraft, egen kroppsvekt, eller egne muskler i andre deler av kroppen. Eksempel: å la en partner presse beinet ditt opp, eller bruke armene til å trekke kneet inn mot brystet.</p>
+        <p>Den passive bevegeligheten er alltid større enn den aktive.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Treningsmetode 1 — statisk passiv tøyning <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Du fører leddet ut til ytterstillingen og holder posisjonen i 20–45 sekunder, enten med egen kroppsvekt, en partner, eller andre kroppsdeler som hjelpemiddel. Brukes når du vil <strong>øke</strong> bevegeligheten.</p>
+        <ul>
+          <li>Stor kraft, lang varighet</li>
+          <li>2–3 tøyninger per øvelse</li>
+          <li>30 sek pause mellom</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Treningsmetode 2 — statisk aktiv tøyning <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Du fører leddet ut til ytterstillingen ved å bruke <strong>motsatte muskler</strong> (musklene på den andre siden av leddet trekker seg sammen og strekker dermed muskelen du vil tøye). Holder posisjonen 20–45 sekunder.</p>
+        <p>En kjent variant er <strong>spenning–avspenning–tøyning-metoden</strong>: spenn muskelen du vil tøye → slipp helt av → tøy. Avspenningen før tøyningen gir ofte større utslag.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Treningsmetode 3 — dynamisk tøyning <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Kontrollerte gjentagende bevegelser frem og tilbake mot ytterstillingen.</p>
+        <ul>
+          <li>8–12 repetisjoner per øvelse</li>
+          <li>Brukes typisk i <strong>oppvarming</strong> — forbereder musklene på aktivitet</li>
+          <li>Mindre kraft og kortere varighet enn statisk tøyning</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Retningslinjer for bevegelighetstrening <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <ul>
+          <li>Varm godt opp først — varmere bindevev tøyes lettere</li>
+          <li>Tren bevegelighet etter lette økter eller som egen økt (minst 10 min)</li>
+          <li>Minst tre økter per uke for å øke bevegeligheten</li>
+          <li>Tren ett ledd om gangen</li>
+          <li>Påvirk leddet mest mulig i ytterstillingen</li>
+          <li>Langsomme, kontrollerte bevegelser</li>
+          <li>Tøyningene skal ikke være smertefulle</li>
+          <li>Finn riktig utgangsstilling slik at du kjenner du "får tak" i muskelen</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Tøying vs bevegelighetstrening — forskjellen <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Uttøying</strong> handler om å <strong>vedlikeholde</strong> bevegeligheten du allerede har. Brukes ofte etter trening eller i oppvarming. Mindre kraft, kortere varighet.</p>
+        <p><strong>Bevegelighetstrening</strong> handler om å <strong>øke</strong> leddutslaget — gjøre deg mykere. Krever stor kraft, lang varighet og regelmessighet over tid (uker/måneder).</p>
+        <div class="tip">Dette er et viktig skille å få fram i samtalen — mange blander dem sammen.</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Progresjon i bevegelighetstrening <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Begynn forsiktig og øk gradvis:</p>
+        <ul>
+          <li><strong>Start:</strong> aktiv bevegelighetstrening, 20 sek holdetid, 2 tøyninger per øvelse, 2 økter/uke</li>
+          <li><strong>Etter 2 mnd:</strong> passiv selvtrening, 30 sek, 3 tøyninger, 3 økter/uke</li>
+          <li><strong>Etter 4 mnd:</strong> passiv med partner, 45 sek, 3 tøyninger, 3 økter/uke</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Spesifisitet — bevegelighet i din idrett <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Tilpass bevegelighetstreningen til kravene i idretten din:</p>
+        <ul>
+          <li><strong>Svømming (krål):</strong> skulder- og ankelledd</li>
+          <li><strong>Brystsvømming:</strong> hofteledd og ankelledd</li>
+          <li><strong>Fotball:</strong> ankelstrekkere, hofteledd</li>
+          <li><strong>Skihopp:</strong> ankel-, kne- og hofteledd</li>
+          <li><strong>Turn:</strong> ryggsøyle, hofte, skulder, ankel</li>
+        </ul>
+        <p>I samtalen — koble dette til den idretten du selv driver med.</p>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<!-- STASJON 4: SKADEFOREBYGGING -->
+<div class="station-view" id="s4" data-color="4">
+  <button class="back-btn" onclick="visHjem()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Tilbake til oversikten
+  </button>
+  <div class="station-header">
+    <div class="station-eyebrow">Stasjon 4</div>
+    <h1>Skadeforebyggende trening</h1>
+    <p>Forebygging og håndtering av idrettsskader — akutte skader, belastningsskader, oppvarming og styrketrening.</p>
+  </div>
+
+  <div class="accordion">
+
+    <details>
+      <summary>Akutte skader — eksempler og kjennetegn <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Akutte skader oppstår plutselig, ofte etter en feil bevegelse, fall eller sammenstøt. Eksempler:</p>
+        <ul>
+          <li><strong>Ankelovertråkk</strong> — strekk eller delvis ruptur av leddbånd</li>
+          <li><strong>Hamstringsstrekk</strong> — overstrekk av baklårsmuskulatur</li>
+          <li><strong>Kneskader</strong> — fremre korsbåndsruptur, leddbåndsskader, meniskskader</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Belastningsskader — eksempler og kjennetegn <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Belastningsskader oppstår gradvis, av repetitiv overbelastning. Hovedårsak: <strong>"For mye, for ofte, for fort, for lite hvile."</strong></p>
+        <ul>
+          <li><strong>Beinhinnebetennelse</strong> i leggen (medialt tibialt stressyndrom) — typisk hos løpere</li>
+          <li><strong>Løperkne</strong> (runner's knee) — smerter på utsiden av kneet</li>
+          <li><strong>Hopperkne</strong> (jumper's knee) — senebetennelse i patellasenen</li>
+          <li>Akillessenebetennelse, tennisalbue, skulderimpingement</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Behandling av akutte skader — PRICE <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>De første 48 timene etter en akutt skade brukes <strong>PRICE-prinsippet</strong>:</p>
+        <ul>
+          <li><strong>P — Protection</strong> (beskytt skadestedet)</li>
+          <li><strong>R — Rest</strong> (hvile, ikke belast)</li>
+          <li><strong>I — Ice</strong> (is i 15–20 min, flere ganger per dag)</li>
+          <li><strong>C — Compression</strong> (kompresjon, elastisk bandasje)</li>
+          <li><strong>E — Elevation</strong> (hev skadestedet over hjertenivå)</li>
+        </ul>
+        <p>Dette reduserer hevelse, smerte og forkorter restitusjonstiden. Større skader skal vurderes av lege/fysioterapeut.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Forebygging av akutte skader <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <ul>
+          <li>Grundig oppvarming før trening og kamp</li>
+          <li>Skadeforebyggende program (f.eks. <strong>Knæ-kontroll</strong>, <strong>Skadefri.no</strong>)</li>
+          <li>God teknikk på øvelser og bevegelser</li>
+          <li>Riktig utstyr og underlag</li>
+          <li>Styrketrening — sterke leddbånd, sener og muskler tåler mer</li>
+          <li>Bevegelighetstrening — gode leddutslag reduserer skade</li>
+          <li>Balanse- og koordinasjonsøvelser, særlig for ankel og kne</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Forebygging av belastningsskader <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Bruk treningsprinsippene aktivt — særlig <strong>belastning og tilpasning</strong> samt <strong>progresjon</strong>:</p>
+        <ul>
+          <li>Tilpass treningsbelastning til ditt nivå</li>
+          <li>Øk antall økter og kilometer gradvis</li>
+          <li>Variert trening med basisferdigheter (koordinasjon, balanse, styrke, bevegelighet, utholdenhet)</li>
+          <li>Varier aktiviteter, øvelser og metoder</li>
+          <li>Løp på mykt underlag når mulig (gress, grus, sti)</li>
+          <li>Sko med god støtdemping på asfalt</li>
+          <li>Styrk kjernemuskulatur (mage, rygg, hofter)</li>
+          <li>Tåhev (ankelstrekkere), setemuskel, hofteleddsbøyere, knestrekkere og knebøyere er spesielt viktige for løpere</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Oppvarmingsprogram — hvordan og eksempler <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>God oppvarming øker kroppstemperatur, blodgjennomstrømning og leddvæske, og forbereder nervesystemet på aktivitet. Tre trinn:</p>
+        <ol>
+          <li><strong>Generell oppvarming</strong> (5–10 min): jogging, hopping, sykling — øke pulsen gradvis</li>
+          <li><strong>Dynamisk tøying / mobilisering</strong>: høye kneløft, hælspark, utfall med rotasjon, armsving</li>
+          <li><strong>Spesifikk oppvarming</strong>: idrettsspesifikke øvelser — fotballspiller dribler/passer, basketspiller skyter, løper gjør stigningsløp</li>
+        </ol>
+      </div>
+    </details>
+
+    <details>
+      <summary>Trening med utstyr — eksempler <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Aktuelt utstyr for skadeforebygging og rehabilitering:</p>
+        <ul>
+          <li><strong>Strikker / motstandsbånd</strong> — skulderstabilitet, hofteabduksjon, ankelstyrking</li>
+          <li><strong>Balansepute / bosu</strong> — proprioseptiv trening, ankel- og knestabilitet</li>
+          <li><strong>Foam roller</strong> — myofasciell behandling, restitusjon</li>
+          <li><strong>Manualer / kettlebells</strong> — kjernestyrke, total kroppsstyrke</li>
+          <li><strong>Slynger (TRX)</strong> — kjernestabilitet, funksjonell styrke</li>
+          <li><strong>Slideboard / glidebrett</strong> — knestabilitet</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Eksentrisk trening — særlig viktig <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Eksentrisk trening (når muskelen forlenges under spenning) er spesielt skadeforebyggende. Eksempler:</p>
+        <ul>
+          <li><strong>Nordic hamstring</strong> — forebygger hamstringsstrekk</li>
+          <li><strong>Eksentriske tåhev</strong> — forebygger akillesplager</li>
+          <li>Knebøy og lårcurl med fokus på senking-fasen</li>
+        </ul>
+        <p>Eksentrisk trening gir sterkere sener og leddbånd, særlig viktig for unge i vekstfasen.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Styrketreningens betydning for fysisk helse <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <ul>
+          <li><strong>God kroppsholdning</strong> — forebygger muskel- og skjelettplager (mobilnakke, kontorrygg)</li>
+          <li><strong>Sterkere sener og leddbånd</strong> — forebygger skader, særlig i vekstfasen</li>
+          <li><strong>Høyere beintetthet</strong> — reduserer risiko for beinskjørhet. Maksimal beintetthet nås i 20-årene, så ungdomstiden er viktig.</li>
+          <li><strong>Forebygger overvekt</strong> — økt muskelmasse øker hvileforbrenning</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Knytt skader til din egen idrett <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Eksempler på typiske idrettsspesifikke skader (tilpass til din idrett i samtalen):</p>
+        <ul>
+          <li><strong>Fotball:</strong> ankelovertråkk, hamstringsstrekk, kneskader, leggbeinhinnebetennelse</li>
+          <li><strong>Håndball:</strong> kneskader (korsbånd), skulderimpingement, ankelovertråkk</li>
+          <li><strong>Løping:</strong> løperkne, beinhinnebetennelse, akilles, plantar fasciitt</li>
+          <li><strong>Volleyball/basket:</strong> hopperkne, ankelovertråkk, skulderskader</li>
+          <li><strong>Ski:</strong> kneskader (korsbånd, menisk), skulderskader fra fall</li>
+        </ul>
+        <div class="tip">Vis konkret hvordan du forebygger og hvilke øvelser du kan bruke, helst med eksempler du har gjort selv.</div>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<!-- STASJON 5: KOSTHOLD -->
+<div class="station-view" id="s5" data-color="5">
+  <button class="back-btn" onclick="visHjem()">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Tilbake til oversikten
+  </button>
+  <div class="station-header">
+    <div class="station-eyebrow">Stasjon 5</div>
+    <h1>Kosthold</h1>
+    <p>Energi, næringsstoffer, væske og hvordan kostholdet bør tilpasses trening og konkurranse.</p>
+  </div>
+
+  <div class="accordion">
+
+    <details>
+      <summary>Energi og energibalanse <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Energibalanse</strong> betyr at energiinntaket samsvarer med energiforbruket. Spiser du mer enn du forbruker → vekten øker. Spiser du mindre → vekten går ned.</p>
+        <p><strong>Energitetthet</strong> er mengde energi per vektenhet. Frukt og grønt har lav energitetthet (mye fiber, vitaminer, mineraler). Mat med mye sukker og mettet fett har høy energitetthet — lett å overspise siden det ikke metter like godt.</p>
+        <p>Anbefalt fordeling av energigivende næringsstoffer:</p>
+        <ul>
+          <li>Karbohydrater: 45–60 %</li>
+          <li>Fett: 25–40 %</li>
+          <li>Proteiner: 10–20 %</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Karbohydrater <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Den viktigste energikilden, særlig under hardt arbeid. Brytes ned til glukose som brukes av muskler og hjerne. Lagres som glykogen i muskler og lever.</p>
+        <p><strong>Gode kilder:</strong> grovt brød, ris, pasta, poteter, grønnsaker, frukt, bønner, havre.</p>
+        <p><strong>Begrense:</strong> sukker og hvitt mel.</p>
+        <p><strong>Idrettssammenheng:</strong> spesielt viktig i utholdenhetsidretter. I idretter med lavt aktivitetsnivå (skyting, ridning) er behovet mindre.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Fett <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Det mest energitette næringsstoffet. Fungerer som energikilde (særlig ved lav intensitet og langvarig aktivitet), isolasjon, støtdemper for indre organer, og er nødvendig for opptak av fettløselige vitaminer (A, D, E, K).</p>
+        <p><strong>Mettet fett:</strong> smør, fett kjøtt, fete melkeprodukter — for mye gir høyt kolesterol og økt risiko for hjerte- og karsykdom.</p>
+        <p><strong>Umettet fett (sunt):</strong> fet fisk (laks, makrell, sild), nøtter, avokado, olivenolje, rapsolje. Reduserer kolesterol.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Proteiner <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Kroppens byggesteiner — brukes til å bygge og reparere muskler og vev. Også viktig for immunforsvaret, hormoner og enzymer.</p>
+        <p><strong>Gode kilder:</strong> fisk, egg, kjøtt (særlig magert), kylling, melkeprodukter, belgfrukter (linser, bønner, erter), soya, nøtter, frø.</p>
+        <p><strong>Behov:</strong></p>
+        <ul>
+          <li>Normalt aktiv voksen: 0,7–1,0 g per kg kroppsvekt per dag</li>
+          <li>Idrettsutøver: 1,0–2,0 g per kg kroppsvekt per dag</li>
+        </ul>
+        <p>Et normalt kosthold dekker behovet. Proteintilskudd er sjelden nødvendig.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Mikronæringsstoffer — vitaminer <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Vitaminer trengs i små mengder, men er livsviktige.</p>
+        <p><strong>Fettløselige:</strong> A, D, E, K — lagres i kroppen.</p>
+        <p><strong>Vannløselige:</strong> B-vitaminer og C — lagres i liten grad, må tilføres jevnlig.</p>
+        <p><strong>D-vitamin:</strong> kan være vanskelig å få nok av i vinterhalvåret. Tran er en god kilde.</p>
+        <p><strong>B12:</strong> finnes bare i animalske produkter (kjøtt, fisk, egg, melk). Veganere må ta tilskudd.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Mikronæringsstoffer — mineraler <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Vi trenger mest av kalsium, magnesium, fosfor, kalium og natrium.</p>
+        <p><strong>Kalsium:</strong> nødvendig for skjelett, tenner, nerve- og muskelfunksjon. Kilder: melk, ost, yoghurt.</p>
+        <p><strong>Jern:</strong> spesielt viktig for idrettsutøvere — binder oksygen i hemoglobin og frakter det til musklene. For lite jern → mindre oksygen → dårligere prestasjon. Gode kilder: kjøtt, leverpostei, prim, grove kornvarer.</p>
+        <p>Anbefalt inntak for idrettsutøvere er stort sett det samme som for resten av befolkningen, med unntak av at jern bør følges litt ekstra med på.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Væske <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Helt grunnleggende for at kroppen skal fungere. Tapes kontinuerlig, særlig under svetting.</p>
+        <p><strong>Vann</strong> er som regel det beste — ingen kalorier, erstatter væsketapet effektivt.</p>
+        <p><strong>Sportsdrikker</strong> er bare nødvendige ved intense økter flere ganger om dagen. Inneholder ofte mye sukker.</p>
+        <p><strong>Tegn på dehydrering:</strong> mørk urin, tørste, hodepine, svimmelhet, redusert prestasjon. Drikk jevnlig — ikke bare når du blir tørst.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Blodsukkernivå <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Blodsukkeret påvirker energi, konsentrasjon og humør. Stabilt blodsukker krever:</p>
+        <ul>
+          <li>Regelmessige måltider (ikke hoppe over frokost)</li>
+          <li>Sammensatte karbohydrater (grovt brød, havre) framfor raske karbohydrater (sukker, hvitt brød)</li>
+          <li>Kombinere karbohydrater med protein og fett — gir saktere opptak</li>
+        </ul>
+        <p>Ustabilt blodsukker → energidip, dårlig konsentrasjon, sukkertrang.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Måltidsmønster og rutiner <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <ul>
+          <li><strong>Fast måltidsmønster</strong> — kroppen liker rutiner</li>
+          <li><strong>3–4 hovedmåltider</strong> per dag (frokost, lunsj, middag, kveldsmat)</li>
+          <li>Ca. 4 timer mellom hovedmåltidene</li>
+          <li><strong>1–2 mellommåltider</strong>: frukt, grønt, yoghurt, knekkebrød, smoothie</li>
+          <li>Bruk <strong>tallerkenmodellen</strong>: 1/3 grønnsaker, 1/3 karbohydrater (poteter/ris/pasta/korn), 1/3 protein (kjøtt/fisk/egg/belgvekster)</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Matvaregrupper <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>De seks matvaregruppene:</p>
+        <ul>
+          <li>Korn og kornprodukter</li>
+          <li>Matfett og olje</li>
+          <li>Melkeprodukter</li>
+          <li>Egg, kjøtt og fisk</li>
+          <li>Frukt og bær</li>
+          <li>Poteter og grønnsaker</li>
+        </ul>
+        <p>Et variert kosthold dekker som regel behovet for vitaminer, mineraler og makronæringsstoffer.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Kosthold før, under og etter trening <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p><strong>Før trening (2–3 t før):</strong> måltid med sammensatte karbohydrater og litt protein, lite fett og fiber. Eksempel: havregrøt med banan, grovt brød med pålegg.</p>
+        <p><strong>Under trening:</strong> for korte økter (under 60 min) holder vann. For lengre økter eller konkurranser: vann + litt karbohydrater (banan, sportsdrikk, energibar).</p>
+        <p><strong>Etter trening (innen 10–15 min er optimalt, senest innen 2 t):</strong> kombinasjon av karbohydrater og protein for å fylle glykogenlager og bygge opp celler. Eksempler: yoghurt med müsli, sjokolademelk, makrell på grovt brød, smoothie med havre og bær.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Energigivende prosesser <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Når kroppen bryter ned næringsstoffer, frigjøres energi som kroppen kan bruke. Derfor kalles disse "energigivende prosesser".</p>
+        <ul>
+          <li><strong>Karbohydrater</strong> → glukose → energi til muskler og hjerne</li>
+          <li><strong>Fett</strong> → fettsyrer → energi, særlig ved lav intensitet og langvarig aktivitet</li>
+          <li><strong>Proteiner</strong> → aminosyrer → mest til oppbygging og reparasjon, men kan brukes til energi om nødvendig</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Idrettsutøvere — hva må de passe ekstra på? <span class="summary-icon">+</span></summary>
+      <div class="details-body">
+        <p>Sammenlignet med generelle kostholdsråd må idrettsutøvere passe på:</p>
+        <ul>
+          <li><strong>Tilstrekkelig energi</strong> — energiforbruket er høyere, så total mengde mat må opp</li>
+          <li><strong>Karbohydratinntak</strong> — særlig viktig i utholdenhetsidrett, fyller glykogenlagrene</li>
+          <li><strong>Proteininntak</strong> — noe høyere behov (1,0–2,0 g/kg) for muskelreparasjon</li>
+          <li><strong>Væskebalanse</strong> — taper mer gjennom svetting</li>
+          <li><strong>Jern</strong> — særlig kvinnelige utøvere er utsatt for jernmangel</li>
+          <li><strong>Timing</strong> — måltider rundt trening og konkurranse er viktigere</li>
+          <li><strong>Variasjon og bærekraft</strong> — kostholdet skal støtte trening, søvn, skole og sosialt liv samtidig</li>
+        </ul>
+        <div class="tip">"Bærekraftig hverdag" = treningsbelastning balansert med søvn, godt kosthold, overkommelig skolearbeid og tid til familie/venner.</div>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+  function visStasjon(id) {
+    document.getElementById('home').classList.add('hidden');
+    document.querySelectorAll('.station-view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('details[open]').forEach(d => d.removeAttribute('open'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function visHjem() {
+    document.querySelectorAll('.station-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('home').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
